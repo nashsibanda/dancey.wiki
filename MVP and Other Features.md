@@ -1,5 +1,15 @@
 # MVP and Other Features
 
+## Overall Structure
+
+The site is essentially divided into three broad sections:
+
+- Catalogue: including release information, and information on personnel, tracks, etc.
+- User profiles: including libraries, lists and social networking functionalities.
+- Store: E-commerce platform for buying and selling releases.
+
+The catalogue is the central repository for all release-related entities. Store and user profiles will draw on data from here.
+
 ## Users
 
 - Users can register and log into the website.
