@@ -1,3 +1,5 @@
+# Contents
+
 **[Home](https://github.com/nashsibanda/dancey/wiki)**
 <br>
 **[MVP List](https://github.com/nashsibanda/dancey/wiki/MVP-and-Other-Features)**

@@ -22,4 +22,4 @@
 
 ## Buyer profiles
 
-- See [USERS]
+- See [USERS](https://github.com/nashsibanda/dancey/wiki/User-Profile)
