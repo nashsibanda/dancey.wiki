@@ -1,75 +1,150 @@
 # Database Document Schema
 
-## User
+## Model Schemas
+
+### User
+
+| property   | datatype | info                                                              |
+| ---------- | -------- | ----------------------------------------------------------------- |
+| username   | string   | required                                                          |
+| firstName  | string   | required                                                          |
+| lastName   | string   | required                                                          |
+| birthday   | date     |
+| email      | string   | required                                                          |
+| location   | string   | required; from enumerated countries list                          |
+| password   | string   | required, hashed on signup                                        |
+| comments   | refArray |
+| reviews    | refArray |
+| deleted    | bool     |                                                                   |
+| isAdmin    | bool     | for top-level site admins only                                    |
+| sellerId   | ref      | refers to seller account this user administrates; default is null |
+| timestamps | datetime | auto-generated on creation and update                             |
+
+### Release
+
+| property               | datatype    | info                                              |
+| ---------------------- | ----------- | ------------------------------------------------- |
+| title                  | string      | required                                          |
+| mainArtists            | refsArray   | refers to personnel                               |
+| personnel              | objectArray | refers to personnel, with roles (see below)       |
+| trackListing           | object      | object keys are track order, values are track IDs |
+| label                  | string      |
+| description            | text        |
+| releaseCountry         | string      | from enumerated countries list                    |
+| originalReleaseCountry | string      | from enumerated countries list                    |
+| format                 | string      | from enumerated formats list                      |
+| releaseYear            | number      | between 1890 and 2030                             |
+| images                 | objectArray | array of image objects (see below)                |
+| reviews                | refArray    |
+| comments               | refArray    |
+| deleted                | bool        |                                                   |
+| timestamps             | datetime    | auto-generated on creation and update             |
+
+### Track
+
+| property        | datatype  | info                                            |
+| --------------- | --------- | ----------------------------------------------- |
+| title           | string    | required                                        |
+| mainArtists     | refsArray | refers to main artist/s on release listing      |
+| personnel       | refsArray | refers to personnel                             |
+| writers         | refsArray | refers to personnel                             |
+| duration        | number    | required; stored in seconds, displayed in MM:SS |
+| originalVersion | ref       | points to original version of cover songs       |
+| comments        | refArray  |
+| reviews         | refArray  |
+| deleted         | bool      |                                                 |
+| timestamps      | datetime  | auto-generated on creation and update           |
+
+### Personnel
+
+| property        | datatype    | info                                  |
+| --------------- | ----------- | ------------------------------------- |
+| name            | string      | required                              |
+| alsoKnownAs     | stringArray |
+| dateOfBirth     | date        |
+| countryOfOrigin | string      | from enumerated countries list        |
+| images          | objectArray | array of image objects (see below)    |
+| comments        | refArray    |
+| reviews         | refArray    |
+| deleted         | bool        |                                       |
+| timestamps      | datetime    | auto-generated on creation and update |
+
+### Product
+
+| property    | datatype    | info                                      |
+| ----------- | ----------- | ----------------------------------------- |
+| releaseId   | ref         | required                                  |
+| price       | int         | required                                  |
+| currency    | string      | required; from enumerated currencies list |
+| condition   | string      | from enumerated list                      |
+| description | string      |
+| sellerId    | ref         | required                                  |
+| images      | objectArray | array of image objects (see below)        |
+| comments    | refArray    |
+| deleted     | bool        |                                           |
+
+### Seller
 
 | property     | datatype | info                                     |
 | ------------ | -------- | ---------------------------------------- |
-| username     | string   | required                                 |
-| first name   | string   | required                                 |
-| last name    | string   | required                                 |
-| birthday     | date     |
-| email        | string   | required                                 |
+| sellerName   | string   | required                                 |
+| adminUserIds | refArray | users who can administer this seller     |
 | location     | string   | required; from enumerated countries list |
-| passwordHash | string   | required, generated on signup            |
-| dateCreated  | date     | required, generated on signup            |
+| comments     | refArray |
+| reviews      | refArray |
+| deleted      | bool     |                                          |
+| timestamps   | datetime | auto-generated on creation and update    |
 
-## Release
+### Review
 
-| property     | datatype  | info                                                        |
-| ------------ | --------- | ----------------------------------------------------------- |
-| title        | string    | required                                                    |
-| main artist  | refsArray | required; refers to personnel                               |
-| personnel    | refsArray |
-| releaseDate  | date      |
-| trackListing | object    | required; object keys are track order, values are track IDs |
-| label        | string    |
-| coverArt     | url       | AWS blog reference                                          |
-| description  | text      |
-| duration     | int       | required; generated from track lengths                      |
+| property     | datatype | info                                  |
+| ------------ | -------- | ------------------------------------- |
+| rating       | int      | required, from 1 to 5                 |
+| body         | string   | optional                              |
+| userId       | ref      | required; review author ID            |
+| username     | ref      | required; review author username      |
+| comments     | refArray |
+| likes        | map      | userIds are keys, deleted on unlike   |
+| resourceType | string   | required; from enumerated model list  |
+| resourceId   | ref      | required; resource id                 |
+| deleted      | bool     |                                       |
+| timestamps   | datetime | auto-generated on creation and update |
 
-## Track
+### Comment
 
-| property        | datatype  | info                                                 |
-| --------------- | --------- | ---------------------------------------------------- |
-| title           | string    | required                                             |
-| artist          | refsArray | required; refers to main artist/s on release listing |
-| releases        | refsArray | required                                             |
-| length          | int       | required; stored in seconds, displayed in MM:SS      |
-| originalVersion | ref       | points to original version of cover songs            |
+| property        | datatype | info                                  |
+| --------------- | -------- | ------------------------------------- |
+| userId          | ref      | required; comment author ID           |
+| username        | ref      | required; comment author username     |
+| body            | ref      | required                              |
+| parentCommentId | ref      |                                       |
+| deleted         | bool     |                                       |
+| likes           | map      | userIds are keys, deleted on unlike   |
+| resourceType    | string   | required; from enumerated model list  |
+| resourceId      | ref      | required; resource id                 |
+| timestamps      | datetime | auto-generated on creation and update |
 
-## Personnel
+## Sub-Document Schemas
 
-| property        | datatype    | info                                                 |
-| --------------- | ----------- | ---------------------------------------------------- |
-| name            | string      | required                                             |
-| alsoKnownAs     | stringArray |
-| dateOfBirth     | date        |
-| countryOfOrigin | string      | from enumerated countries list                       |
-| appearsOn       | object      | required; object properties are "release" and "role" |
+### Images
 
-## Product
+| property    | datatype | info                                                        |
+| ----------- | -------- | ----------------------------------------------------------- |
+| description | string   |                                                             |
+| imageUrl    | string   | URI to image file                                           |
+| mainImage   | bool     | denotes the main image for this document; defaults to false |
 
-| property    | datatype | info                                      |
-| ----------- | -------- | ----------------------------------------- |
-| release     | ref      | required                                  |
-| price       | int      | required                                  |
-| currency    | string   | required; from enumerated currencies list |
-| condition   | string   | required; from enumerated list            |
-| description | string   |
-| seller      | ref      | required                                  |
+### Release Personnel
 
-## Seller
+| property    | datatype | info                |
+| ----------- | -------- | ------------------- |
+| personnelId | ref      | refers to personnel |
+| role        | string   |                     |
 
-| property | datatype | info                                        |
-| -------- | -------- | ------------------------------------------- |
-| name     | string   | required                                    |
-| user     | ref      | for individuals registered as general users |
-| location | string   | required; from enumerated countries list    |
+## Dependencies
 
-## Review
-
-| property | datatype | info                                                       |
-| -------- | -------- | ---------------------------------------------------------- |
-| rating   | int      | required, from 1 to 5                                      |
-| body     | string   | optional                                                   |
-| entity   | ref      | required; either seller, track, user (as buyer) or release |
+- User
+  - Seller
+    - Product
+  - Review
+  - Comment
